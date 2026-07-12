@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="gu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>સંખ્યા શ્રેણી શોધો</title>
+    <!-- Hind Vadodara અને Fira Sans ફોન્ટ માટે Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;700&family=Hind+Vadodara:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <!-- આઇકોન્સ માટે FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --blue-bg: #2196F3;
+            --dark-blue: #1976D2;
+            --body-bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+
+            --btn-odd: #2e7d32;
+            --btn-even: #1976d2;
+            --btn-tri: #ef6c00;
+            --btn-sq: #fbc02d;
+            --btn-cube: #8e24aa;
+            --btn-fib: #00796b;
+            --btn-p2: #5d4037;
+            --btn-p3: #c62828;
+        }
+
+        body.dark-mode {
+            --body-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Hind Vadodara', 'Fira Sans', sans-serif;
+            background-color: var(--body-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        /* સ્ટાર્ટ સ્ક્રીન મોડલ પોપ-અપ */
+        .name-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .name-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .name-box h2 {
+            margin-top: 0;
+            font-weight: 700;
+            color: #1976D2;
+        }
+
+        .name-input {
+            width: 80%;
+            padding: 12px;
+            font-size: 18px;
+            margin: 15px 0;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+
+        .name-submit {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+
+        /* ફાઇનલ સ્કોર કાર્ડ મોડલ પોપ-અપ */
+        .score-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .score-card-report {
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 90%;
+            border: 4px solid #fbc02d;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .score-card-report h2 {
+            color: #1b5e20;
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .child-final-name {
+            font-size: 26px;
+            color: #1565c0;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .report-stat {
+            font-size: 20px;
+            margin: 12px 0;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .report-stat span {
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .stars-container {
+            font-size: 35px;
+            color: #fbc02d;
+            margin: 15px 0;
+        }
+
+        .close-report-btn {
+            background: #1565c0;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-family: 'Hind Vadodara', sans-serif;
+            width: 100%;
+        }
+
+        /* બ્લુ હેડર સેક્શન */
+        .top-header {
+            background: linear-gradient(180deg, #2196F3, #1e88e5);
+            color: white;
+            width: 100%;
+            text-align: center;
+            padding: 25px 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .top-title {
+            font-size: 34px;
+            margin: 0 0 12px 0;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-subtitle {
+            font-size: 18px;
+            margin: 5px 0;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .main-container {
+            width: 95%;
+            max-width: 1400px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .series-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .series-btn {
+            color: white;
+            border: none;
+            padding: 14px 10px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Hind Vadodara', sans-serif;
+            text-align: center;
+        }
+
+        .series-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .series-btn.active {
+            outline: 3px solid #000;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            background-color: #00897b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+
+        .control-btn:hover {
+            background-color: #00695c;
+        }
+
+        .timer-text {
+            font-size: 20px;
+            font-weight: 700;
+            margin-left: 20px;
+        }
+
+        .bottom-layout {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .bottom-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .action-box {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn {
+            padding: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Hind Vadodara', sans-serif;
+        }
+
+        .btn-new-game {
+            background-color: #2e7d32;
+        }
+
+        .btn-reset-score {
+            background-color: #1565c0;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .score-card {
+            background-color: #fbfbe6;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.05);
+            color: #333;
+        }
+
+        body.dark-mode .score-card {
+            background-color: #2c2c1e;
+            color: #fff;
+        }
+
+        .score-label {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .score-val {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* ૩૦ ખાના માટે ગ્રીડ લેઆઉટ */
+        .grid-30 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .num-box {
+            background-color: var(--card-bg);
+            border: 2.5px solid #cbd5e1;
+            border-radius: 12px;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .num-box:hover {
+            transform: scale(1.06);
+            background-color: #e2e8f0;
+        }
+
+        .num-box .mark {
+            font-size: 16px;
+            margin-top: 1px;
+        }
+
+        .num-box.correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d;
+        }
+
+        .num-box.incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c;
+        }
+
+        /* સેલિબ્રેશન પોપ-અપ */
+        .celebration-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+
+        .celebration-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        /* ખોટા જવાબ માટે મોટિવેશન પોપ-અપ સ્ટાઈલ */
+        .motivation-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+
+        .motivation-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- નામ પૂછવા માટેનું મોડલ પોપ-અપ -->
+    <!-- <div id="nameModal" class="name-modal">
+        <div class="name-box">
+            <h2>બાળકનું નામ લખો 👦👧</h2>
+            <input type="text" id="childNameInput" class="name-input" placeholder="અહીં નામ લખો (દા.ત. પ્રતીક)"
+                value="પ્રતીક">
+            <br>
+            <button class="name-submit" onclick="startGameWithName()">ગેમ શરૂ કરો 🚀</button>
+        </div>
+    </div> -->
+
+    <!-- છેલ્લે દેખાવા વાળું સુંદર સ્કોર કાર્ડ (Certificate) -->
+    <div id="scoreModal" class="score-modal">
+        <div class="score-card-report">
+            <h2>🏆 વિજેતા સ્કોર કાર્ડ 🏆</h2>
+            <div class="child-final-name" id="reportName">પ્રતીક</div>
+            <hr style="border: 1px solid #cbd5e1; margin: 15px 0;">
+
+            <div class="stars-container" id="reportStars">⭐⭐⭐⭐⭐</div>
+
+            <div class="report-stat">શ્રેણી પ્રકાર: <span id="reportSeries">એકી સંખ્યાઓ</span></div>
+            <div class="report-stat">કુલ સાચા જવાબ: <span id="reportCorrect">0/0</span></div>
+            <div class="report-stat">કુલ ખોટા પ્રયત્ન: <span id="reportWrong" style="color:#ef4444;">0</span></div>
+            <div class="report-stat">લીધેલો કુલ સમય: <span id="reportTime">00:00</span></div>
+
+            <button class="close-report-btn" onclick="closeScoreReport()">નવી રમત શરૂ કરો 🔄</button>
+        </div>
+    </div>
+
+    <!-- પોપ-અપ નોટિફિકેશન એલિમેન્ટ્સ -->
+    <div id="celebrationPopup" class="celebration-popup">ખૂબ સરસ! 👍 🎉</div>
+    <div id="motivationPopup" class="motivation-popup">ફરીથી પ્રયત્ન કરો! 💪</div>
+
+    <!-- હેડર સેક્શન -->
+    <div class="top-header">
+        <h1 class="top-title"><i class="fa-solid fa-calculator"></i> સંખ્યા શ્રેણી શોધો</h1>
+        <div class="top-subtitle">સડલા પ્રાથમિક શાળા, તા. પાટડી, જિ. સુરેન્દ્રનગર</div>
+        <!-- <div class="top-subtitle"
+            style="margin-top:10px; background: rgba(0,0,0,0.2); padding: 5px; display:inline-block; border-radius:5px;">
+            રમતા બાળકનું નામ: <span id="displayName" style="color: #ffeb3b; font-weight: bold;">પ્રતીક</span>
+        </div> -->
+    </div>
+
+    <div class="main-container">
+
+        <!-- ૧. શ્રેણી પસંદ કરો -->
+        <div class="panel-card">
+            <div class="panel-title"><i class="fa-solid fa-book"></i> શ્રેણી પસંદ કરો</div>
+            <div class="series-grid">
+                <button class="series-btn active" style="background-color: var(--btn-odd);"
+                    onclick="changeSeries('odd', this)">એકી સંખ્યાઓ</button>
+                <button class="series-btn" style="background-color: var(--btn-even);"
+                    onclick="changeSeries('even', this)">બેકી સંખ્યાઓ</button>
+                <button class="series-btn" style="background-color: var(--btn-tri);"
+                    onclick="changeSeries('triangular', this)">ત્રિકોણીય સંખ્યાઓ</button>
+                <button class="series-btn" style="background-color: var(--btn-sq);"
+                    onclick="changeSeries('square', this)">ચોરસ સંખ્યાઓ</button>
+                <button class="series-btn" style="background-color: var(--btn-cube);"
+                    onclick="changeSeries('cube', this)">ઘન સંખ્યાઓ</button>
+                <button class="series-btn" style="background-color: var(--btn-fib);"
+                    onclick="changeSeries('fibonacci', this)">ફિબોનાકી સંખ્યાઓ</button>
+                <button class="series-btn" style="background-color: var(--btn-p2);"
+                    onclick="changeSeries('pow2', this)">2 ની ઘાત</button>
+                <button class="series-btn" style="background-color: var(--btn-p3);"
+                    onclick="changeSeries('pow3', this)">3 ની ઘાત</button>
+            </div>
+        </div>
+
+        <!-- ૨. ગેમ નિયંત્રણ -->
+        <div class="panel-card">
+            <div class="panel-title"><i class="fa-solid fa-gamepad"></i> ગેમ નિયંત્રણ</div>
+            <div class="controls-row">
+                <button class="control-btn" onclick="toggleTeacherMode()"><i class="fa-solid fa-user-tie"></i> Teacher
+                    Mode</button>
+                <button class="control-btn" onclick="toggleDarkMode()"><i class="fa-solid fa-moon"></i> Dark
+                    Mode</button>
+                <button class="control-btn" id="soundBtn" onclick="toggleSound()"><i
+                        class="fa-solid fa-volume-high"></i> Sound ON</button>
+                <div class="timer-text"><i class="fa-regular fa-clock"></i> સમય : <span id="timerVal">00:00</span></div>
+            </div>
+        </div>
+
+        <!-- ૩. નવી રમત + સ્કોરબોર્ડ -->
+        <div class="bottom-layout">
+            <div class="action-box">
+                <!-- <button class="action-btn btn-new-game" onclick="changeNamePopup()"><i
+                        class="fa-solid fa-user-plus"></i> નામ બદલો</button> -->
+                <button class="action-btn btn-reset-score" onclick="resetGame()" style="background-color:#00897b;"><i
+                        class="fa-solid fa-rotate-right"></i> નવી રમત</button>
+            </div>
+
+            <div class="panel-card" style="margin-bottom:0;">
+                <div class="score-grid">
+                    <div class="score-card">
+                        <div class="score-label">★ સાચા</div>
+                        <div class="score-val" id="correctScore">0/10</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-label">❌ ખોટા</div>
+                        <div class="score-val" id="wrongScore">0</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-label">🎯 બાકી</div>
+                        <div class="score-val" id="remainingScore">10</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ૪. સંખ્યા બોર્ડ ప్రదర్శన -->
+        <div class="panel-card numbers-panel">
+            <div class="panel-title"><i class="fa-solid fa-table-cells"></i> સંખ્યા બોર્ડ (૩૦ સંખ્યાઓ - શફલ મોડ)</div>
+            <div class="grid-30" id="numbersGrid"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let childName = "પ્રતીક";
+        let currentSeries = 'odd';
+        let correctCount = 0;
+        let wrongCount = 0;
+        let targetCorrectCount = 10;
+        let soundEnabled = true;
+        let teacherMode = false;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let displayedNumbers = [];
+
+
+        function getTriangularNumbers(max = 30) {
+            let res = []; for (let i = 1; (i * (i + 1)) / 2 <= max; i++) res.push((i * (i + 1)) / 2);
+            return new Set(res);
+        }
+        function getFibonacciNumbers(max = 30) {
+            let res = [1, 2]; while (true) { let n = res[res.length - 1] + res[res.length - 2]; if (n > max) break; res.push(n); }
+            return new Set(res);
+        }
+        function getCubes(max = 1000) {
+            let res = []; for (let i = 1; i * i * i <= max; i++) res.push(i * i * i);
+            return new Set(res);
+        }
+        function getPowersOf3(max = 1000) {
+            let res = []; for (let p = 1; p <= max; p *= 3) res.push(p);
+            return new Set(res);
+        }
+        function getPowersOf2(max = 30) {
+            let res = []; for (let p = 1; p <= max; p *= 2) res.push(p);
+            return new Set(res);
+        }
+
+        const rules = {
+            odd: (n) => n % 2 !== 0 && n <= 30,
+            even: (n) => n % 2 === 0 && n <= 30,
+            triangular: (n) => getTriangularNumbers(30).has(n),
+            square: (n) => Math.sqrt(n) % 1 === 0 && n <= 30,
+            cube: (n) => getCubes(1000).has(n),
+            fibonacci: (n) => getFibonacciNumbers(30).has(n),
+            pow2: (n) => getPowersOf2(30).has(n),
+            pow3: (n) => getPowersOf3(1000).has(n)
+        };
+
+        const seriesNamesGujarati = {
+            odd: 'એકી સંખ્યાઓ', even: 'બેકી સંખ્યાઓ', triangular: 'ત્રિકોણીય સંખ્યાઓ',
+            square: 'ચોરસ સંખ્યાઓ', cube: 'ઘન સંખ્યાઓ', fibonacci: 'ફિબોનાકી સંખ્યાઓ',
+            pow2: '2 ની ઘાત', pow3: '3 ની ઘાત'
+        };
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateNumbersForSeries() {
+            let nums = [];
+            if (['cube', 'pow3'].includes(currentSeries)) {
+                let correctSet = currentSeries === 'cube' ? getCubes(1000) : getPowersOf3(1000);
+                correctSet.forEach(n => nums.push(n));
+                while (nums.length < 30) {
+                    let rand = Math.floor(Math.random() * 1000) + 1;
+                    if (!correctSet.has(rand) && !nums.includes(rand)) nums.push(rand);
+                }
+            } else {
+                for (let i = 1; i <= 30; i++) nums.push(i);
+            }
+            return shuffleArray(nums);
+        }
+
+        // સ્પીચ સિસ્ટમ (સાચા અને ખોટા બંને માટે અલગ ડાયલોગ)
+        function speakMessage(text) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel(); // અગાઉનો અવાજ રોકવા
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'gu-IN';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function playTone(freq, type, duration) {
+            if (!soundEnabled) return;
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode); gainNode.connect(audioCtx.destination);
+            oscillator.type = type; oscillator.frequency.value = freq; oscillator.start();
+            gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function showCelebration() {
+            const popup = document.getElementById('celebrationPopup');
+            const messages = [`ખૂબ સરસ ${childName}! 👍`, `અદ્ભુત ${childName}! ✨`, `સાચો જવાબ! 🎯`, `સુપરબ ${childName}! 🌟`];
+            popup.textContent = messages[Math.floor(Math.random() * messages.length)];
+            popup.classList.add('show');
+            setTimeout(() => { popup.classList.remove('show'); }, 1200);
+        }
+
+        // ખોટા જવાબ માટે સ્ક્રીન મોટિવેશન પોપ-અપ
+        function showMotivation() {
+            const popup = document.getElementById('motivationPopup');
+            const messages = [`ફરી ટ્રાય કરો ${childName}! 💪`, `તું કરી શકે છે ${childName}! 🌟`, `કોઈ વાંધો નહીં! 👍`, `ફરીથી પ્રયત્ન કરો! ✨`];
+            popup.textContent = messages[Math.floor(Math.random() * messages.length)];
+            popup.classList.add('show');
+            setTimeout(() => { popup.classList.remove('show'); }, 1200);
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval); timerSeconds = 0;
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                let mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+                let secs = String(timerSeconds % 60).padStart(2, '0');
+                document.getElementById('timerVal').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function makeGrid() {
+            const grid = document.getElementById('numbersGrid');
+            grid.innerHTML = ''; displayedNumbers = generateNumbersForSeries();
+
+            let totalPossible = 0;
+            displayedNumbers.forEach(n => { if (rules[currentSeries](n)) totalPossible++; });
+            targetCorrectCount = totalPossible;
+
+            document.getElementById('remainingScore').textContent = targetCorrectCount - correctCount;
+            document.getElementById('correctScore').textContent = `${correctCount}/${targetCorrectCount}`;
+
+            displayedNumbers.forEach(num => {
+                const box = document.createElement('div');
+                box.className = 'num-box';
+                box.innerHTML = `<span>${num}</span><span class="mark" id="m-${num}"></span>`;
+                if (teacherMode && rules[currentSeries](num)) {
+                    box.style.backgroundColor = '#e0f2fe'; box.style.borderColor = '#3b82f6';
+                }
+                box.addEventListener('click', () => handleBoxClick(num, box));
+                grid.appendChild(box);
+            });
+        }
+
+        function handleBoxClick(num, element) {
+            if (element.classList.contains('correct') || element.classList.contains('incorrect')) return;
+
+            const isCorrect = rules[currentSeries](num);
+            const markSpan = document.getElementById(`m-${num}`);
+
+            if (isCorrect) {
+                element.classList.add('correct'); markSpan.textContent = '✔️';
+                correctCount++;
+                playTone(600, 'sine', 0.1);
+                showCelebration();
+
+                // સાચા જવાબના કન્ફર્મ ડાયલોગ્સ
+                const speechPhrases = [`વાહ ખૂબ સરસ ${childName}`, `વાહ ${childName} તું તો ખૂબ હોશિયાર છે`, `શાબાશ ${childName} સાચો જવાબ`];
+                speakMessage(speechPhrases[Math.floor(Math.random() * speechPhrases.length)]);
+            } else {
+                element.classList.add('incorrect'); markSpan.textContent = '❌';
+                wrongCount++;
+                playTone(250, 'triangle', 0.3);
+                showMotivation();
+
+                // ખોટા જવાબ પર મોટિવેશનલ ડાયલોગ્સ
+                const wrongPhrases = [
+                    `ફરીથી પ્રયત્ન કરો ${childName} તું કરી શકે છે`,
+                    `કોઈ વાંધો નહીં ${childName} ફરીથી પ્રયાસ કર તું જીતીશ`,
+                    `આ વખતે ખોટું પડ્યું પણ હિંમત ન હાર ${childName} ટ્રાય કર`
+                ];
+                speakMessage(wrongPhrases[Math.floor(Math.random() * wrongPhrases.length)]);
+            }
+
+            let remaining = Math.max(0, targetCorrectCount - correctCount);
+            document.getElementById('correctScore').textContent = `${correctCount}/${targetCorrectCount}`;
+            document.getElementById('wrongScore').textContent = wrongCount;
+            document.getElementById('remainingScore').textContent = remaining;
+
+            if (correctCount >= targetCorrectCount) {
+                clearInterval(timerInterval);
+                setTimeout(() => { showFinalScoreReport(); }, 1000); // રીઝલ્ટ કાર્ડ ઓપન થશે
+            }
+        }
+
+        // છેલ્લે સ્કોર રિપોર્ટ જનરેટ અને પ્રદર્શિત કરવાનું ફંક્શન
+        function showFinalScoreReport() {
+            document.getElementById('reportName').textContent = childName;
+            document.getElementById('reportSeries').textContent = seriesNamesGujarati[currentSeries];
+            document.getElementById('reportCorrect').textContent = `${correctCount}/${targetCorrectCount}`;
+            document.getElementById('reportWrong').textContent = wrongCount;
+
+            let mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            let secs = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('reportTime').textContent = `${mins}:${secs}`;
+
+            // ખોટા જવાબના આધારે સ્ટાર્સની ગણતરી
+            let stars = "⭐⭐⭐⭐⭐";
+            if (wrongCount > 2 && wrongCount <= 5) stars = "⭐⭐⭐⭐";
+            else if (wrongCount > 5 && wrongCount <= 8) stars = "⭐⭐⭐";
+            else if (wrongCount > 8) stars = "⭐⭐";
+            document.getElementById('reportStars').textContent = stars;
+
+            // ફાઇનલ વિજય અવાજ
+            speakMessage(`અભિનંદન ${childName}, તમે રમત પૂર્ણ કરી લીધી છે! તમારું સ્કોર કાર્ડ સ્ક્રીન પર છે.`);
+
+            document.getElementById('scoreModal').style.display = 'flex';
+        }
+
+        function closeScoreReport() {
+            document.getElementById('scoreModal').style.display = 'none';
+            resetScore();
+        }
+
+        // function startGameWithName() {
+        //     let inputName = document.getElementById('childNameInput').value.trim();
+        //     childName = inputName !== "" ? inputName : "બાળક";
+        //     document.getElementById('displayName').textContent = childName;
+        //     document.getElementById('nameModal').style.display = 'none';
+        //     resetScore();
+        // }
+
+        // function changeNamePopup() { document.getElementById('nameModal').style.display = 'flex'; }
+        function changeSeries(seriesType, btnElement) {
+            currentSeries = seriesType;
+            document.querySelectorAll('.series-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            resetScore();
+        }
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+        function toggleTeacherMode() {
+            teacherMode = !teacherMode;
+            const grid = document.getElementById('numbersGrid'); const children = grid.children;
+            displayedNumbers.forEach((num, index) => {
+                const box = children[index];
+                if (!box.classList.contains('correct') && !box.classList.contains('incorrect')) {
+                    if (teacherMode && rules[currentSeries](num)) { box.style.backgroundColor = '#e0f2fe'; box.style.borderColor = '#3b82f6'; }
+                    else { box.style.backgroundColor = ''; box.style.borderColor = ''; }
+                }
+            });
+        }
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundBtn').innerHTML = soundEnabled ?
+                `<i class="fa-solid fa-volume-high"></i> Sound ON` : `<i class="fa-solid fa-volume-xmark"></i> Sound OFF`;
+        }
+        function resetScore() {
+            correctCount = 0; wrongCount = 0;
+            document.getElementById('wrongScore').textContent = '0';
+            startTimer(); makeGrid();
+        }
+        function resetGame() { resetScore(); }
+    </script>
+</body>
+
+</html>
